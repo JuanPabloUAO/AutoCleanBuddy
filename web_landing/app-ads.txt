@@ -1,0 +1,4 @@
+# AdMob app-ads.txt for AutoClean Buddy
+# Reemplaza 'pub-XXXXXXXXXXXXXXXX' con tu ID de editor de Google AdMob (Publisher ID)
+# Formato: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

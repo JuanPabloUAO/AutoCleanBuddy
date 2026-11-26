@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Background Modes -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>processing</string>
+    </array>
+
+    <!-- Permitted Background Task Identifiers -->
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>com.autocleanbuddy.maintenance</string>
+    </array>
+
+    <!-- Privacy Usage Descriptions compliant with App Store Guidelines -->
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>AutoClean Buddy necesita acceder a tu galería para detectar fotos duplicadas o videos antiguos que consumen espacio.</string>
+
+    <!-- Google AdMob Application ID (Official Google Test App ID for iOS) -->
+    <!-- Replace with production GADApplicationIdentifier before App Store submission -->
+    <key>GADApplicationIdentifier</key>
+    <string>ca-app-pub-3940256099942544~1458002511</string>
+
+    <!-- App Tracking Transparency Description (iOS 14.5+) -->
+    <key>NSUserTrackingUsageDescription</key>
+    <string>Este identificador se utilizará para mostrar anuncios personalizados relevantes en la versión gratuita de AutoClean Buddy.</string>
+
+    <!-- SKAdNetwork Identifiers for Apple Ad Network Attribution -->
+    <key>SKAdNetworkItems</key>
+    <array>
+        <dict>
+            <key>SKAdNetworkIdentifier</key>
+            <string>cstr6suwn9.skadnetwork</string>
+        </dict>
+        <dict>
+            <key>SKAdNetworkIdentifier</key>
+            <string>4fzdc2evr5.skadnetwork</string>
+        </dict>
+    </array>
+</dict>
+</plist>

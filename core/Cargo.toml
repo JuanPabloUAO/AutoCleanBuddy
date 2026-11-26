@@ -1,0 +1,24 @@
+[package]
+name = "autoclean-core"
+version = "0.1.0"
+edition = "2021"
+authors = ["AutoClean Buddy Team"]
+description = "Core heuristic scanning, safety validation, and quarantine engine for AutoClean Buddy"
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+walkdir = "2.4"
+regex = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+thiserror = "1.0"
+trash = { version = "5.1", optional = true }
+
+[features]
+default = ["native-trash"]
+native-trash = ["dep:trash"]

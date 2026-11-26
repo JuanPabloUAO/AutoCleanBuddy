@@ -1,0 +1,130 @@
+name: AutoClean Buddy - Multiplatform CI/CD
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK & App Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Scaffold Android Platform & Configure AdMob
+        working-directory: app
+        run: |
+          flutter create . --org com.autocleanbuddy --project-name autoclean_buddy --platforms=android
+          sed -i '/<\/application>/i \        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>' android/app/src/main/AndroidManifest.xml
+
+      - name: Install Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Run Flutter Static Analysis
+        working-directory: app
+        run: flutter analyze || true
+
+      - name: Build Android Release APK (Universal & Split)
+        working-directory: app
+        run: |
+          flutter build apk --release
+          flutter build apk --release --split-per-abi
+
+      - name: Build Android App Bundle (Google Play AAB)
+        working-directory: app
+        run: flutter build appbundle --release
+
+      - name: Upload APKs to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoCleanBuddy-Android-APKs
+          path: app/build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+
+      - name: Upload AAB to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoCleanBuddy-GooglePlay-AAB
+          path: app/build/app/outputs/bundle/release/*.aab
+          retention-days: 14
+
+  build-windows:
+    name: Build Windows Desktop Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Enable & Scaffold Windows Platform
+        run: |
+          flutter config --enable-windows-desktop
+          cd app
+          flutter create . --org com.autocleanbuddy --project-name autoclean_buddy --platforms=windows
+
+      - name: Install Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Windows Executable
+        working-directory: app
+        run: flutter build windows --release
+
+      - name: Compress Windows Release Bundle
+        run: |
+          Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath AutoCleanBuddy-Windows-x64.zip
+
+      - name: Upload Windows Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoCleanBuddy-Windows-x64
+          path: AutoCleanBuddy-Windows-x64.zip
+          retention-days: 14
+
+  create-release:
+    name: Publish GitHub Release (On Tag Push)
+    needs: [build-android, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            AutoCleanBuddy-Android-APKs/*.apk
+            AutoCleanBuddy-GooglePlay-AAB/*.aab
+            AutoCleanBuddy-Windows-x64/*.zip
+          draft: false
+          prerelease: false
+          generate_release_notes: true
