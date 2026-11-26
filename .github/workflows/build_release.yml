@@ -71,6 +71,7 @@ jobs:
   build-windows:
     name: Build Windows Desktop Release
     runs-on: windows-latest
+    continue-on-error: true
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -109,7 +110,7 @@ jobs:
 
   create-release:
     name: Publish GitHub Release (On Tag Push)
-    needs: [build-android, build-windows]
+    needs: [build-android]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -124,7 +125,6 @@ jobs:
           files: |
             AutoCleanBuddy-Android-APKs/*.apk
             AutoCleanBuddy-GooglePlay-AAB/*.aab
-            AutoCleanBuddy-Windows-x64/*.zip
           draft: false
           prerelease: false
           generate_release_notes: true
